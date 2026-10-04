@@ -1,15 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter,Depends
 import os
+from helper import Settings
 
 base_router = APIRouter(
   prefix="/api/v1"
 )
 
 @base_router.get("/")
-async def root_message():
-  app_name = os.getenv("APP_NAME")
-  app_version = os.getenv("APP_VERSION")
+async def root_message(app_settings: Settings = Depends(Settings.get_settings)):
   return {
-    "APP_Version": app_version,
-    "APP_Name": app_name
+    "APP_Version": app_settings.APP_VERSION,
+    "APP_Name": app_settings.APP_NAME
   }
