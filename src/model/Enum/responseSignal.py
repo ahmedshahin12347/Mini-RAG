@@ -1,0 +1,7 @@
+from enum import Enum
+
+class ResponseSignal(Enum):
+    FILE_UPLOADED_SUCCESS = "file_uploaded_successfully"
+    FILE_UPLOADED_FAILD = "file_uploaded_faild"
+    FILE_SIZE_EXCEEDS_LIMIT = "file_size_exceeds_limit"
+    FILE_TYPE_NOT_ALLOWED = "file_type_not_allowed"
