@@ -1,6 +1,5 @@
 
-from fastapi import UploadFile, status
-from fastapi.responses import JSONResponse 
+from fastapi import UploadFile
 
 from .baseController import BaseController
 from model import ResponseSignal
