@@ -18,7 +18,16 @@ async def upload_files( file: UploadFile , project_id: str = None, app_settings:
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"message": message}
     )
-  return JSONResponse(
-      status_code=status.HTTP_200_OK,
-      content={"message": ResponseSignal.FILE_UPLOADED_SUCCESS.value}
-  )
+  else:
+    is_uploaded,message = await data_controller.upload_files(project_id=project_id, file=file)
+    if is_uploaded :
+        return JSONResponse(
+            status_code=status.HTTP_200_OK,
+            content={"message": message}
+        )
+    else:
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"message": message}
+        )
+

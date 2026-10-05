@@ -5,3 +5,5 @@ class ResponseSignal(Enum):
     FILE_UPLOADED_FAILD = "file_uploaded_faild"
     FILE_SIZE_EXCEEDS_LIMIT = "file_size_exceeds_limit"
     FILE_TYPE_NOT_ALLOWED = "file_type_not_allowed"
+    FILE_VALIDATED_SUCCESSFULLY = "file_validated_successfully"
+    FILE_VALIDATED_FAILD = "file_validated_faild"

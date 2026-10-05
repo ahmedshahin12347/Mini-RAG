@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     FILE_MAX_SIZE_MB : int
     FILE_ALLOWED_TYPES : list
+    FILE_UPLOAD_DIR : str
+    FILE_CHUNK_SIZE_MB : int
 
     def get_settings():
         return Settings()
