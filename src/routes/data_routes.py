@@ -1,8 +1,9 @@
 from fastapi import APIRouter , UploadFile, Depends,status
 from fastapi.responses import JSONResponse
 from helper import Settings
-from controller import DataController
+from controller import DataController,ProcessController
 from model.Enum.responseSignal import ResponseSignal
+from .schemes import DataScheme
 
 
 data_controller = DataController()
@@ -19,11 +20,14 @@ async def upload_files( file: UploadFile , project_id: str = None, app_settings:
         content={"message": message}
     )
   else:
-    is_uploaded,message = await data_controller.upload_files(project_id=project_id, file=file)
+    is_uploaded,message,file_id= await data_controller.upload_files(project_id=project_id, file=file)
     if is_uploaded :
         return JSONResponse(
             status_code=status.HTTP_200_OK,
-            content={"message": message}
+            content={
+              "message": message,
+              "file_id": file_id
+            }
         )
     else:
         return JSONResponse(
@@ -31,3 +35,8 @@ async def upload_files( file: UploadFile , project_id: str = None, app_settings:
             content={"message": message}
         )
 
+@data_router.post("/process")
+async def process_file(body: DataScheme ,app_settings: Settings = Depends(Settings.get_settings)):
+  process_controller = ProcessController()
+  docs = process_controller.load_file_content(body.file_id)
+  return docs
