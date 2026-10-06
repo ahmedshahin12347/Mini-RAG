@@ -1,5 +1,6 @@
 from .baseController import BaseController
 from langchain_community.document_loaders import TextLoader , PyPDFLoader , Docx2txtLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from model import FileExtension
 
 class ProcessController(BaseController):
@@ -24,13 +25,33 @@ class ProcessController(BaseController):
         loader = Docx2txtLoader(file_path=file_path)
         return loader
 
-    def load_file_content(self,file_id:str):
+    def load_file_content(self,file_id: str):
         file_extention = self.get_file_exetension(file_name=file_id)
         if file_extention == FileExtension.TXT.value :
-            docs = self.get_text_loader(file_id=file_id).load()
+            loaded_file = self.get_text_loader(file_id=file_id).load()
         elif file_extention == FileExtension.PDF.value:
-            docs = self.get_pdf_loader(file_id=file_id).load()
+            loaded_file = self.get_pdf_loader(file_id=file_id).load()
         elif file_extention == FileExtension.DOCX.value:
-            docs = self.get_docx_loader(file_id=file_id).load()
+            loaded_file = self.get_docx_loader(file_id=file_id).load()
+        return loaded_file
+    
+    def chunk_file(self,file_id: str,chunk_size: int,chunk_overlap: int):
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            length_function=len,
+            is_separator_regex=False,
+        )
+        loaded_file=self.load_file_content(file_id=file_id)
+        docs = text_splitter.split_documents(loaded_file)
         return docs
     
+    def get_chunk_file_content(self,file_id: str,chunk_size: int,chunk_overlap: int):
+        docs = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+        docs_content = [doc.page_content for doc in docs]
+        return docs_content
+    
+    def get_chunk_file_metadata(self,file_id: str,chunk_size: int,chunk_overlap: int):
+        docs = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+        docs_metadata = [doc.metadata for doc in docs]
+        return docs_metadata

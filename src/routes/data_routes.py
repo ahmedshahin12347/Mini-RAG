@@ -38,5 +38,6 @@ async def upload_files( file: UploadFile , project_id: str = None, app_settings:
 @data_router.post("/process")
 async def process_file(body: DataScheme ,app_settings: Settings = Depends(Settings.get_settings)):
   process_controller = ProcessController()
-  docs = process_controller.load_file_content(body.file_id)
-  return docs
+  file_content = process_controller.get_chunk_file_content(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
+  file_metadata = process_controller.get_chunk_file_metadata(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
+  return file_content , file_metadata
