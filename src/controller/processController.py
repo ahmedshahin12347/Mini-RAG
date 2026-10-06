@@ -1,7 +1,9 @@
 from .baseController import BaseController
+from fastapi import status
+from fastapi.responses import JSONResponse
 from langchain_community.document_loaders import TextLoader , PyPDFLoader , Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from model import FileExtension
+from model import FileExtension,ResponseSignal
 
 class ProcessController(BaseController):
     def __init__(self):
@@ -44,14 +46,25 @@ class ProcessController(BaseController):
         )
         loaded_file=self.load_file_content(file_id=file_id)
         docs = text_splitter.split_documents(loaded_file)
-        return docs
+        if not docs:
+            is_valid = False
+            message = ResponseSignal.FILE_EMPTY.value
+            docs = None
+            return docs ,is_valid , message
+        is_valid = True
+        message =  ResponseSignal.FILE_CHUNCK_SUCCESSFULLY.value
+        return docs , is_valid , message
     
     def get_chunk_file_content(self,file_id: str,chunk_size: int,chunk_overlap: int):
-        docs = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
-        docs_content = [doc.page_content for doc in docs]
-        return docs_content
+        docs,is_valid,message = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+        if is_valid :
+            docs_content = [doc.page_content for doc in docs]
+            return docs_content
+        return message
     
     def get_chunk_file_metadata(self,file_id: str,chunk_size: int,chunk_overlap: int):
-        docs = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
-        docs_metadata = [doc.metadata for doc in docs]
-        return docs_metadata
+        docs,is_valid,message = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+        if is_valid :
+            docs_metadata = [doc.metadata for doc in docs]
+            return docs_metadata
+        return message

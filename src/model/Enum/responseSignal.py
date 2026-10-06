@@ -7,3 +7,6 @@ class ResponseSignal(Enum):
     FILE_TYPE_NOT_ALLOWED = "file_type_not_allowed"
     FILE_VALIDATED_SUCCESSFULLY = "file_validated_successfully"
     FILE_VALIDATED_FAILD = "file_validated_faild"
+    FILE_EMPTY = "file_is_empty"
+    FILE_CHUNCK_SUCCESSFULLY = "file_chunck_successfully"
+    FILE_CHUNCK_FAILD = "file_chunck_faild"

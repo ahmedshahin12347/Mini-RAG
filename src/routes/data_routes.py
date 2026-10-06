@@ -40,4 +40,9 @@ async def process_file(body: DataScheme ,app_settings: Settings = Depends(Settin
   process_controller = ProcessController()
   file_content = process_controller.get_chunk_file_content(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
   file_metadata = process_controller.get_chunk_file_metadata(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
-  return file_content , file_metadata
+  if file_content  == ResponseSignal.FILE_EMPTY.value :
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"message": ResponseSignal.FILE_EMPTY.value}
+    )
+  return file_content ,file_metadata
