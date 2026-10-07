@@ -1,1 +1,1 @@
-from .configurations import Settings
+from .configurations import Settings , get_settings

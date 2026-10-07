@@ -1,6 +1,6 @@
 from fastapi import APIRouter , UploadFile, Depends,status
 from fastapi.responses import JSONResponse
-from helper import Settings
+from helper import Settings,get_settings
 from controller import DataController,ProcessController
 from model.Enum.responseSignal import ResponseSignal
 from .schemes import DataScheme
@@ -12,7 +12,7 @@ data_router = APIRouter(
 )
 
 @data_router.post("/upload/{project_id}")
-async def upload_files( file: UploadFile , project_id: str = None, app_settings: Settings = Depends(Settings.get_settings)):
+async def upload_files( file: UploadFile , project_id: str = None, app_settings: Settings = Depends(get_settings)):
   is_valid, message = data_controller.validate_file(file = file)
   if not is_valid:
     return JSONResponse(
@@ -36,10 +36,13 @@ async def upload_files( file: UploadFile , project_id: str = None, app_settings:
         )
 
 @data_router.post("/process")
-async def process_file(body: DataScheme ,app_settings: Settings = Depends(Settings.get_settings)):
+def process_file(body: DataScheme ,app_settings: Settings = Depends(get_settings)):
   process_controller = ProcessController()
-  file_content = process_controller.get_chunk_file_content(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
-  file_metadata = process_controller.get_chunk_file_metadata(file_id=body.file_id,chunk_size=body.chunk_size,chunk_overlap=body.chunk_overlap)
+  file_content, file_metadata = process_controller.get_chunk_file_content_and_metadata(
+    file_id=body.file_id,
+    chunk_size=body.chunk_size,
+    chunk_overlap=body.chunk_overlap
+  )
   if file_content  == ResponseSignal.FILE_EMPTY.value :
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,

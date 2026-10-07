@@ -1,11 +1,11 @@
 from fastapi import UploadFile
-from helper import Settings
+from helper import get_settings
 from pathlib import Path
 import os
 
 class BaseController:
     def __init__(self):
-        self.app_settings = Settings.get_settings()
+        self.app_settings = get_settings()
 
     def get_file_dir(self,project_id:str):
         dir_path = os.path.join(self.app_settings.FILE_UPLOAD_DIR,project_id)

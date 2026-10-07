@@ -1,0 +1,15 @@
+services:
+  mongodb:
+    image: mongo:9.0-noble
+    container_name: mongodb_ct
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - /home/ahmedshahin12347/mongodb_data:/data/db
+    networks:
+      - ragapp_network
+    restart: always
+
+networks:
+  ragapp_network:
+    driver: bridge

@@ -14,5 +14,8 @@ class Settings(BaseSettings):
     FILE_UPLOAD_DIR : str
     FILE_CHUNK_SIZE_MB : int
 
-    def get_settings():
-        return Settings()
+    MONGODB_URL : str
+    MONGODB_DATABASE_NAME : str
+
+def get_settings():
+    return Settings()

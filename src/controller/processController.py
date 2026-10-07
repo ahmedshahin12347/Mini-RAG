@@ -54,17 +54,11 @@ class ProcessController(BaseController):
         is_valid = True
         message =  ResponseSignal.FILE_CHUNCK_SUCCESSFULLY.value
         return docs , is_valid , message
-    
-    def get_chunk_file_content(self,file_id: str,chunk_size: int,chunk_overlap: int):
+
+    def get_chunk_file_content_and_metadata(self,file_id: str,chunk_size: int,chunk_overlap: int):
         docs,is_valid,message = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
         if is_valid :
             docs_content = [doc.page_content for doc in docs]
-            return docs_content
-        return message
-    
-    def get_chunk_file_metadata(self,file_id: str,chunk_size: int,chunk_overlap: int):
-        docs,is_valid,message = self.chunk_file(file_id=file_id,chunk_size=chunk_size,chunk_overlap=chunk_overlap)
-        if is_valid :
             docs_metadata = [doc.metadata for doc in docs]
-            return docs_metadata
+            return docs_content,docs_metadata
         return message
