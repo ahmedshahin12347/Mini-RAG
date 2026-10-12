@@ -1,0 +1,32 @@
+from .baseDataModel import BaseDataModel
+from .db_scheme import Chunk
+from .Enum import DataBaseStructure
+from bson.objectid import ObjectId
+
+class ChunkModel(BaseDataModel):
+    def __init__(self, mongodb_client):
+        super().__init__(mongodb_client = mongodb_client)
+        self.collection = mongodb_client[DataBaseStructure.MONGODB_COLLECTION_CHUNKS.value]
+
+    async def create_chunk(self, chunk : Chunk ):
+        record = await self.collection.insert_one(chunk.dict(exclude_none=True,exclude_unset=True,by_alias=True))
+        chunk.id = record.inserted_id
+        return chunk
+    async def get_chunk(self, chunk_id : str):
+        record = await self.collection.find_one({"_id":ObjectId(chunk_id)})
+        if record is None:
+            return None
+        return Chunk(**record)
+        
+    async def insert_many_chunks(self,chunks : list[Chunk], batch_size : int = 100):
+        inserted_count = 0
+        for i in range(0,len(chunks),batch_size):
+            batch = chunks[i:i+batch_size]
+            inserted_chunks = await self.collection.insert_many([chunk.dict(exclude_none=True,exclude_unset=True,by_alias=True) for chunk in batch])
+            inserted_count += len(inserted_chunks.inserted_ids)
+        return inserted_count
+
+    async def delete_chunks_by_project_id(self,project_id : str):
+        result = await self.collection.delete_many({"chunk_project_id":ObjectId(project_id)})
+        return result.deleted_count
+    
