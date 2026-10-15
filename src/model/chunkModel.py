@@ -6,8 +6,15 @@ from bson.objectid import ObjectId
 class ChunkModel(BaseDataModel):
     def __init__(self, mongodb_client):
         super().__init__(mongodb_client = mongodb_client)
-        self.collection = mongodb_client[DataBaseStructure.MONGODB_COLLECTION_CHUNKS.value]
-
+    
+    @classmethod
+    async def initialize_model(cls,mongodb_client):
+        chunk_model = cls(mongodb_client)
+        await chunk_model.check_or_create_collection(
+            collection_name=DataBaseStructure.MONGODB_COLLECTION_CHUNKS.value,
+            indexes=Chunk.get_indexes())
+        return chunk_model
+    
     async def create_chunk(self, chunk : Chunk ):
         record = await self.collection.insert_one(chunk.dict(exclude_none=True,exclude_unset=True,by_alias=True))
         chunk.id = record.inserted_id

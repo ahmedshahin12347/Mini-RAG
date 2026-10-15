@@ -1,6 +1,7 @@
 from pydantic import BaseModel,Field,validator
 from typing import Optional
 from bson import ObjectId
+from pymongo import IndexModel,ASCENDING
 class Project(BaseModel):
     id: Optional[ObjectId] = Field(default=None , alias="_id")
     project_id:str = Field(...,min_length=1)
@@ -15,4 +16,12 @@ class Project(BaseModel):
 
     class Config:
         arbitrary_types_allowed = True
+
+    @staticmethod
+    def get_indexes():
+        idx1 = IndexModel([('project_id', ASCENDING)], name="project_id_idx",unique=True)
+        return [idx1]
+            
+        
+    
 

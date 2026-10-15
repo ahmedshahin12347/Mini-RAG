@@ -6,7 +6,14 @@ from model import DataBaseStructure
 class ProjectModel(BaseDataModel):
     def __init__(self,mongodb_client):
         super().__init__(mongodb_client=mongodb_client)
-        self.collection = mongodb_client[DataBaseStructure.MONGODB_COLLECTION_PROJECT.value]
+    
+    @classmethod
+    async def initialize_model(cls,mongodb_client):
+        project_model = cls(mongodb_client)
+        await project_model.check_or_create_collection(
+            collection_name=DataBaseStructure.MONGODB_COLLECTION_PROJECT.value,
+            indexes=Project.get_indexes())
+        return project_model
 
     async def get_project_or_create_one(self,project_id:str):
         record = await self.collection.find_one({"project_id": project_id})

@@ -19,6 +19,9 @@ class DataController(BaseController):
 
         if file.size > (self.app_settings.FILE_MAX_SIZE_MB * (1024 * 1024)):
             return False , ResponseSignal.FILE_SIZE_EXCEEDS_LIMIT.value
+        if file.size == 0:
+            return False , ResponseSignal.FILE_EMPTY.value
+        
         return True , ResponseSignal.FILE_VALIDATED_SUCCESSFULLY.value
 
     def clean_file_name(self ,project_id :str, file :UploadFile , num_of_letters :int=10) -> str:
