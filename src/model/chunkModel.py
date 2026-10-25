@@ -24,6 +24,12 @@ class ChunkModel(BaseDataModel):
         if record is None:
             return None
         return Chunk(**record)
+    
+    async def get_chunk_by_file_id_and_chunk_no(self,file_id : str, chunk_no : int):
+        record = await self.collection.find_one({"chunk_file_id":file_id,"chunk_no":chunk_no})
+        if record is None:
+            return None
+        return Chunk(**record)
         
     async def insert_many_chunks(self,chunks : list[Chunk], batch_size : int = 100):
         inserted_count = 0

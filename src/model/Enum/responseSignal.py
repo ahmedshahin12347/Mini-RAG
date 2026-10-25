@@ -10,5 +10,10 @@ class ResponseSignal(Enum):
     FILE_EMPTY = "file_is_empty"
     FILE_CHUNCK_SUCCESSFULLY = "file_chunck_successfully"
     FILE_CHUNCK_FAILD = "file_chunck_faild"
+    FILE_ALREADY_CHUNCKED = "file_already_chunked"
 
     CHUNK_NOT_FOUND = "chunk_not_found"
+    ASSET_NOT_FOUND = "asset_not_found"
+    ASSET_NAME_NOT_FOUND = "asset_name_not_found"
+    PROJECT_NOT_FOUND = "project_not_found"
+    
