@@ -1,0 +1,45 @@
+from abc import ABC,abstractmethod
+
+class InterfaceVectorDB(ABC):
+
+    @abstractmethod
+    def connect(self,conn_path:str):
+        pass
+
+    @abstractmethod
+    def disconnect(self):
+        pass
+
+    @abstractmethod
+    def try_connection(self)->bool:
+        pass
+
+    @abstractmethod
+    def is_exist_collection(self,collection_name:str) -> bool:
+        pass
+    
+    @abstractmethod
+    def get_collection_info(self,collection_name: str):
+        pass
+
+    @abstractmethod
+    def delete_collection(self,collection_name:str) -> bool :
+        pass
+
+    @abstractmethod
+    def get_all_collections(self)-> list:
+        pass
+
+    @abstractmethod
+    def create_collection(self,collection_name:str,vector_size:int,distance_method:str) -> bool :
+        pass
+
+    @abstractmethod
+    def insert_one_record(self,collection_name:str,text:str,vector:list[float],metadata:dict|None=None,record_id:str|None=None):
+        pass
+
+    @abstractmethod
+    def insert_many_records(self,collection_name:str,texts:list[str],
+                                vectors:list[list[float]],metadatas: list[dict] | None = None,
+                                record_ids:list[str]|None=None,batch_size: int = 64) -> bool:
+        pass

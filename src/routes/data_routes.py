@@ -14,7 +14,7 @@ data_router = APIRouter(
 )
 
 @data_router.post("/upload/{project_id}")
-async def upload_files( file: UploadFile , request: Request, project_id: str = None, app_settings: Settings = Depends(get_settings)):
+async def upload_files( file: UploadFile , request: Request, project_id: str = None, settings: Settings = Depends(get_settings)):
   is_valid, message = data_controller.validate_file(file = file)
   if not is_valid:
     return JSONResponse(
@@ -24,9 +24,9 @@ async def upload_files( file: UploadFile , request: Request, project_id: str = N
   else:
     is_uploaded,message,file_id= await data_controller.upload_files(project_id=project_id, file=file)
     if is_uploaded :
-      project_model= await ProjectModel.initialize_model(mongodb_client=request.app.mongodb_client)
+      project_model= await ProjectModel.initialize_model(mongodb_client=request.app.state.mongodb_client)
       project = await project_model.get_project_or_create_one(project_id)
-      asset_model = await AssetModel.initialize_model(mongodb_client=request.app.mongodb_client)
+      asset_model = await AssetModel.initialize_model(mongodb_client=request.app.state.mongodb_client)
       file_path = data_controller.get_file_path(project_id=project_id,file_name=file_id) #get file path
       file_size = round((os.path.getsize(file_path))/(1024*1024),6) #get file size in MB
       asset = await asset_model.create_asset(asset_name=file_id,
@@ -52,11 +52,11 @@ async def upload_files( file: UploadFile , request: Request, project_id: str = N
         )
 
 @data_router.post("/process")
-async def process_file(body: DataScheme  ,request:Request,app_settings: Settings = Depends(get_settings)):
+async def process_file(body: DataScheme  ,request:Request,settings: Settings = Depends(get_settings)):
   process_controller = ProcessController()
-  chunk_model = await ChunkModel.initialize_model(mongodb_client = request.app.mongodb_client)
-  project_model= await ProjectModel.initialize_model(mongodb_client=request.app.mongodb_client)
-  asset_model = await AssetModel.initialize_model(mongodb_client=request.app.mongodb_client)
+  chunk_model = await ChunkModel.initialize_model(mongodb_client = request.app.state.mongodb_client)
+  project_model= await ProjectModel.initialize_model(mongodb_client=request.app.state.mongodb_client)
+  asset_model = await AssetModel.initialize_model(mongodb_client=request.app.state.mongodb_client)
   project = await project_model.get_project_or_create_one(body.project_id)
   n_assets_processed = 0
   n_assets_skipped = 0

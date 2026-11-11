@@ -40,7 +40,7 @@ class AssetModel(BaseDataModel):
     async def get_asset_by_name(self,asset_name:str):
         doc = await self.collection.find_one({"asset_name": asset_name})
         if doc is None:
-            raise ValueError(ResponseSignal.ASSET_NAME_NOT_FOUND.value)
+            return []
         asset = [Asset(**doc)]
         return asset
         

@@ -46,4 +46,4 @@ class DataController(BaseController):
                     await f.write(chunk)
             return True , ResponseSignal.FILE_UPLOADED_SUCCESS.value,file_name
         except Exception as e:
-            return False , ResponseSignal.FILE_UPLOADED_FAILD.value 
+            return False , ResponseSignal.FILE_UPLOADED_FAILD.value,None

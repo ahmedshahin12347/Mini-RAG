@@ -7,8 +7,8 @@ base_router = APIRouter(
 )
 
 @base_router.get("/")
-async def root_message(app_settings : Settings = Depends(get_settings)):
+async def root_message(settings : Settings = Depends(get_settings)):
   return {
-    "APP_Version": app_settings.APP_VERSION,
-    "APP_Name": app_settings.APP_NAME
+    "APP_Version": settings.APP_VERSION,
+    "APP_Name": settings.APP_NAME
   }
