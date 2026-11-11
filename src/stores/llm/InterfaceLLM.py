@@ -13,7 +13,7 @@ class InterfaceLLM(ABC):
         pass
 
     @abstractmethod
-    def embedd_text(self,text:str):
+    def embedd_text(self,text:str,embedding_type:str|None=None):
         pass
 
     @abstractmethod

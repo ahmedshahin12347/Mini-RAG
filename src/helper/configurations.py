@@ -16,13 +16,17 @@ class Settings(BaseSettings):
     MONGODB_URL : str
     MONGODB_DATABASE_NAME : str
 
-    GENERATION_MODEL : str
-    EMBEDDING_MODEL : str
-    MAX_INPUT_SIZE : int
+    LLM_GENERATION_PROVIDER : str
+    LLM_GENERATION_API_KEY : str
+    LLM_GENERATION_MODEL : str
+    LLM_GENERATION_BASE_URL : str
 
-    LLM_PROVIDER : str
-    LLM_API_KEY : str
-    BASE_URL : str
+    LLM_EMBEDDING_PROVIDER : str 
+    LLM_EMBEDDING_API_KEY : str 
+    LLM_EMBEDDING_MODEL : str 
+    LLM_EMBEDDING_BASE_URL
+    
+    LLM_MAX_INPUT_SIZE : int
 
     VECTORDB_CONNECTION_PATH : str
     VECTORDB_PROVIDER : str

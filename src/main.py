@@ -14,8 +14,9 @@ async def lifespan(app: FastAPI):
     app.state.mongo_conn = AsyncIOMotorClient(settings.MONGODB_URL)
     app.state.mongodb_client = app.state.mongo_conn[settings.MONGODB_DATABASE_NAME]
 
-    app.state.generation_client = LLMFactory.create(config=settings)
-    app.state.embedding_client = LLMFactory.create(config=settings)
+    app.state.generation_client = LLMFactory.create_generation_provider(config=settings)
+    app.state.embedding_client = LLMFactory.create_embedding_provider(config=settings)
+    
     app.state.qdrant_client = VectordbFactory.create(config=settings)
     app.state.qdrant_client.connect()
 

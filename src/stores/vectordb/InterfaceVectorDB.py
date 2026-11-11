@@ -43,3 +43,10 @@ class InterfaceVectorDB(ABC):
                                 vectors:list[list[float]],metadatas: list[dict] | None = None,
                                 record_ids:list[str]|None=None,batch_size: int = 64) -> bool:
         pass
+
+    @abstractmethod
+    def search_by_vector(self, collection_name: str, query_vector: list[float], top_k: int = 5):
+        pass
+
+
+    

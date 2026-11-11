@@ -52,7 +52,7 @@ class CohereProvider(InterfaceLLM):
 
         return response.message.content[0].text
 
-    def embedd_text(self, text: str, input_type: str = "search_document"):
+    def embedd_text(self, text: str,embedding_type:str=CohereEnum.SEARCH_DOCUMENT.value):
         if not self.embedding_model:
             self.logger.error("Embedding model is not set")
             return None
@@ -61,7 +61,7 @@ class CohereProvider(InterfaceLLM):
             response = self.client.embed(
                 model=self.embedding_model,
                 texts=[self.process_text(text)[: self.max_input_size]],
-                input_type=input_type,
+                input_type=embedding_type,
                 embedding_types=["float"],
             )
         except Exception as e:

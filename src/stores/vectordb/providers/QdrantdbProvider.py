@@ -124,3 +124,11 @@ class QdrantdbProvider(InterfaceVectorDB):
             self.logger.error("Error while inserting batch: %s", e)
             return False
         return True
+
+    def search_by_vector(self, collection_name: str, query_vector: list[float], top_k: int = 5):
+        self._ensure_connected()
+        return self.client.search(
+            collection_name=collection_name,
+            query_vector=query_vector,
+            limit=top_k,
+        )

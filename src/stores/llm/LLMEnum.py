@@ -10,6 +10,9 @@ class CohereEnum(Enum):
     ASSISTANT = "assistant"
     SYSTEM = "system"
 
+    SEARCH_DOCUMENT = "search_document"
+    SEARCH_QUERY = "search_query"
+
 class ProvidersEnum(Enum):
     OPENAI = "OpenAI"
     COHERE = "CoHere"

@@ -3,39 +3,51 @@ from .providers.OpenAiProvider import OpenAiProvider
 from .providers.CohereProvider import CohereProvider
 from .LLMEnum import ProvidersEnum
 
-
 class LLMFactory:
+
     _providers = {
         ProvidersEnum.OPENAI.value: OpenAiProvider,
         ProvidersEnum.COHERE.value: CohereProvider,
-        ProvidersEnum.GROQ.value: OpenAiProvider
+        ProvidersEnum.GROQ.value:   OpenAiProvider,
     }
 
-    _extra_params = {
-        ProvidersEnum.OPENAI.value: {"base_url": "BASE_URL"},
-        ProvidersEnum.COHERE.value: {},
-        ProvidersEnum.GROQ.value: {"base_url": "BASE_URL"}
+    _supports_base_url = {
+        ProvidersEnum.OPENAI.value,
+        ProvidersEnum.GROQ.value,
     }
 
     @classmethod
-    def create(cls, config) -> InterfaceLLM:
-        name = config.LLM_PROVIDER
-        provider_cls = cls._providers.get(name)
-
+    def _build(cls, provider_name, base_kwargs, base_url=None) -> InterfaceLLM:
+        provider_cls = cls._providers.get(provider_name)
         if provider_cls is None:
             raise ValueError(
-                f"Unknown provider '{name}'. "
+                f"Unknown provider '{provider_name}'. "
                 f"Available: {list(cls._providers.keys())}"
             )
-
-        kwargs = {
-            "api_key": config.LLM_API_KEY,
-            "generation_model": config.GENERATION_MODEL,
-            "embedding_model": config.EMBEDDING_MODEL,
-            "max_input_size": config.MAX_INPUT_SIZE,
-        }
-
-        for param_name, config_field in cls._extra_params[name].items():
-            kwargs[param_name] = getattr(config, config_field)
-
+        kwargs = {**base_kwargs}
+        if provider_name in cls._supports_base_url:
+            kwargs["base_url"] = base_url
         return provider_cls(**kwargs)
+
+    @classmethod
+    def create_generation_provider(cls, config) -> InterfaceLLM:
+        return cls._build(
+            config.LLM_GENERATION_PROVIDER,
+            {
+                "api_key": config.LLM_GENERATION_API_KEY,
+                "generation_model": config.LLM_GENERATION_MODEL,
+            },
+            base_url=config.LLM_GENERATION_BASE_URL,
+        )
+
+    @classmethod
+    def create_embedding_provider(cls, config) -> InterfaceLLM:
+        return cls._build(
+            config.LLM_EMBEDDING_PROVIDER,
+            {
+                "api_key": config.LLM_EMBEDDING_API_KEY,
+                "embedding_model": config.LLM_EMBEDDING_MODEL,
+                "max_input_size": config.LLM_MAX_INPUT_SIZE,
+            },
+            base_url=config.LLM_EMBEDDING_BASE_URL,
+        )

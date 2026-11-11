@@ -40,7 +40,7 @@ class OpenAiProvider(InterfaceLLM):
         
         return response.output_text
 
-    def embedd_text(self, text: str):
+    def embedd_text(self, text: str,embedding_type:str|None=None):
         if not self.embedding_model:
             self.logger.error("Embedding model is not set")
             return None
