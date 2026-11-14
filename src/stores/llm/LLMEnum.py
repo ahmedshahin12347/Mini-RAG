@@ -16,5 +16,5 @@ class CohereEnum(Enum):
 class ProvidersEnum(Enum):
     OPENAI = "OpenAI"
     COHERE = "CoHere"
-    GROQ = "groq"
+    GROQ = "Groq"
     

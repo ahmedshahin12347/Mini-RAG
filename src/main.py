@@ -18,7 +18,6 @@ async def lifespan(app: FastAPI):
     app.state.embedding_client = LLMFactory.create_embedding_provider(config=settings)
     
     app.state.qdrant_client = VectordbFactory.create(config=settings)
-    app.state.qdrant_client.connect()
 
     try:
         yield

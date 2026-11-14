@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     LLM_EMBEDDING_PROVIDER : str 
     LLM_EMBEDDING_API_KEY : str 
     LLM_EMBEDDING_MODEL : str 
-    LLM_EMBEDDING_BASE_URL
+    LLM_EMBEDDING_BASE_URL : str
     
     LLM_MAX_INPUT_SIZE : int
 
