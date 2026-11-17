@@ -1,3 +1,3 @@
 from .VectordbFactory import VectordbFactory 
-from .VectordbEnum import VectordbProvidersEnum
+from .VectordbEnum import VectordbProvidersEnum,DistanceMetricEnum
 from .InterfaceVectorDB import InterfaceVectorDB

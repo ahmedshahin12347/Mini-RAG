@@ -1,14 +1,14 @@
 from ..InterfaceLLM import InterfaceLLM
 import cohere
 import logging
-from ..LLMEnum import CohereEnum
+from ..LLMEnum import CohereEnum,EmbeddingTypeEnum
 
 
 
 class CohereProvider(InterfaceLLM):
     def __init__(self, api_key: str, generation_model: str = None,
                  embedding_model: str = None, max_input_size: int = 8000):
-        self.client = cohere.ClientV2(api_key=api_key)
+        self.client = cohere.AsyncClientV2(api_key=api_key)
         self.generation_model = generation_model
         self.embedding_model = embedding_model
         self.max_input_size = max_input_size
@@ -29,7 +29,7 @@ class CohereProvider(InterfaceLLM):
         return {"role": CohereEnum.USER.value,
                 "content": self.process_text(prompt)}
 
-    def generate_text(self, prompt: str, chat_history: list = None):
+    async def generate_text(self, prompt: str, chat_history: list = None):
         if not self.generation_model:
             self.logger.error("Generation model is not set")
             return None
@@ -38,7 +38,7 @@ class CohereProvider(InterfaceLLM):
         messages.append(self.construct_prompt(prompt))
 
         try:
-            response = self.client.chat(
+            response = await self.client.chat(
                 model=self.generation_model,
                 messages=messages,
             )
@@ -52,17 +52,17 @@ class CohereProvider(InterfaceLLM):
 
         return response.message.content[0].text
 
-    def embedd_text(self, text: str,embedding_type:str=CohereEnum.SEARCH_DOCUMENT.value):
+    async def embedd_text(self, text: str,query_embedding_type:str=EmbeddingTypeEnum.SEARCH_DOCUMENT.value):
         if not self.embedding_model:
             self.logger.error("Embedding model is not set")
             return None
 
         try:
-            response = self.client.embed(
+            response = await self.client.embed(
                 model=self.embedding_model,
                 texts=[self.process_text(text)[: self.max_input_size]],
-                input_type=embedding_type,
-                embedding_types=["float"],
+                input_type=query_embedding_type,
+                embedding_types=["float"]
             )
         except Exception as e:
             self._handle_error(e)

@@ -1,11 +1,11 @@
 from ..InterfaceLLM import InterfaceLLM
-from openai import OpenAI,AuthenticationError, RateLimitError, APIConnectionError
+from openai import AsyncOpenAI,AuthenticationError, RateLimitError, APIConnectionError
 import logging
 from ..LLMEnum import OpenAIEnum
 
 class OpenAiProvider(InterfaceLLM):
     def __init__(self,api_key:str,generation_model: str =None,embedding_model: str=None, max_input_size: int = 8000,base_url:str=None):
-        self.client = OpenAI(api_key=api_key,base_url=base_url)
+        self.client = AsyncOpenAI(api_key=api_key,base_url=base_url)
         self.generation_model = generation_model
         self.embedding_model = embedding_model
         self.max_input_size = max_input_size
@@ -21,7 +21,7 @@ class OpenAiProvider(InterfaceLLM):
     def process_text(self,text:str):
         return text.strip()
     
-    def generate_text(self,prompt:str,chat_history:list=None):
+    async def generate_text(self,prompt:str,chat_history:list=None):
         if not self.generation_model :
             self.logger.error("Error in Model Generation ID")
             return None
@@ -29,7 +29,7 @@ class OpenAiProvider(InterfaceLLM):
         messages = list(chat_history or [])
         messages.append(self.construct_prompt(prompt=prompt))
         try : 
-            response  = self.client.responses.create(model=self.generation_model,input=messages)
+            response  = await self.client.responses.create(model=self.generation_model,input=messages)
         except Exception as e:
             self._handle_error(e)
             return None
@@ -40,13 +40,13 @@ class OpenAiProvider(InterfaceLLM):
         
         return response.output_text
 
-    def embedd_text(self, text: str,embedding_type:str|None=None):
+    async def embedd_text(self, text: str,query_embedding_type:str|None=None):
         if not self.embedding_model:
             self.logger.error("Embedding model is not set")
             return None
 
         try:
-            response = self.client.embeddings.create(
+            response = await self.client.embeddings.create(
                 model=self.embedding_model,
                 input=self.process_text(text)[: self.max_input_size],
             )

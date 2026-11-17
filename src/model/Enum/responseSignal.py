@@ -1,6 +1,8 @@
-from enum import Enum
+from enum import Enum,auto
 
 class ResponseSignal(Enum):
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
     FILE_UPLOADED_SUCCESS = "file_uploaded_successfully"
     FILE_UPLOADED_FAILD = "file_uploaded_faild"
     FILE_SIZE_EXCEEDS_LIMIT = "file_size_exceeds_limit"
@@ -16,4 +18,15 @@ class ResponseSignal(Enum):
     ASSET_NOT_FOUND = "asset_not_found"
     ASSET_NAME_NOT_FOUND = "asset_name_not_found"
     PROJECT_NOT_FOUND = "project_not_found"
+    COLLECTION_NOT_FOUND_IN_VECTOR_DB = "collection_not_found_in_vector_db" 
+    SEARCH_FAILED = "search_failed"
+    
+
+    PROJECT_CHUNKS_INDEXED_SUCCESSFULLY = auto()
+    PROJECT_CHUNKS_INDEXED_UNSUCCESSFULLY = auto()
+    PROJECT_INFO_SUCCESSFULLY = auto()
+    DATA_FETCH_SUCCESSFULLY = auto()
+    DATA_FETCH_UNSUCCESSFULLY = auto()  
+    QUERY_EMBED_FAILED = auto()
+    
     

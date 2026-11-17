@@ -1,16 +1,18 @@
-from fastapi import APIRouter , UploadFile, Depends, status, Request
-from fastapi.responses import JSONResponse
 import os
-from helper import Settings,get_settings
-from controller import DataController,ProcessController
-from model.Enum import ResponseSignal,AssetType
-from .schemes import DataScheme
-from model import ProjectModel,ChunkModel,Chunk,AssetModel
 
+from fastapi import APIRouter, Depends, Request, UploadFile, status
+from fastapi.responses import JSONResponse
+
+from controller import DataController, ProcessController
+from helper import Settings, get_settings
+from model import AssetModel, Chunk, ChunkModel, ProjectModel
+from model.Enum import AssetType, ResponseSignal
+
+from .schemes import DataScheme
 
 data_controller = DataController()
 data_router = APIRouter(
-  prefix="/api/v1/data"
+  prefix="/api/v1/data",tags= ["Data"]
 )
 
 @data_router.post("/upload/{project_id}")

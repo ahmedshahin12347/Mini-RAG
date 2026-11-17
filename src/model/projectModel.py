@@ -38,6 +38,10 @@ class ProjectModel(BaseDataModel):
             projects.append(Project(**project))
         return projects , total_pages
 
-    
+    async def get_project_by_id(self,project_id:str):
+        record = await self.collection.find_one({"project_id": project_id})
+        if record is None:
+            return None
+        return Project(**record)
     
         

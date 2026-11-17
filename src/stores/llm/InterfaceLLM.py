@@ -1,4 +1,6 @@
 from abc import ABC,abstractmethod
+from .LLMEnum import EmbeddingTypeEnum
+
 class InterfaceLLM(ABC):
     @abstractmethod
     def set_embedding_model(self , model_embedd_id:str,max_input_size:int):
@@ -13,7 +15,7 @@ class InterfaceLLM(ABC):
         pass
 
     @abstractmethod
-    def embedd_text(self,text:str,embedding_type:str|None=None):
+    def embedd_text(self,text:str,query_embedding_type:EmbeddingTypeEnum|None=None):
         pass
 
     @abstractmethod

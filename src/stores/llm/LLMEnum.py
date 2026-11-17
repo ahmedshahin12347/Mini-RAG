@@ -1,20 +1,30 @@
-from enum import Enum 
+from enum import Enum,auto
+
 
 class OpenAIEnum(Enum):
-    USER = "user"
-    ASSISTANT = "assistant"
-    SYSTEM = "system"
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+    USER = auto()
+    ASSISTANT = auto()
+    SYSTEM = auto()
 
 class CohereEnum(Enum):
-    USER = "user"
-    ASSISTANT = "assistant"
-    SYSTEM = "system"
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+    USER = auto()
+    ASSISTANT = auto()
+    SYSTEM = auto()
 
-    SEARCH_DOCUMENT = "search_document"
-    SEARCH_QUERY = "search_query"
+class EmbeddingTypeEnum(Enum):
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+    SEARCH_DOCUMENT = auto()
+    SEARCH_QUERY = auto()
 
 class ProvidersEnum(Enum):
-    OPENAI = "OpenAI"
-    COHERE = "CoHere"
-    GROQ = "Groq"
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+    OPENAI = auto()
+    COHERE = auto()
+    GROQ = auto()
     

@@ -3,7 +3,7 @@ import os
 from helper import get_settings , Settings
 
 base_router = APIRouter(
-  prefix="/api/v1"
+  prefix="/api/v1", tags=["Base"]
 )
 
 @base_router.get("/")
