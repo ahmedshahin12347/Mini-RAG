@@ -1,7 +1,8 @@
-from ..InterfaceVectorDB import InterfaceVectorDB
 from qdrant_client import AsyncQdrantClient,models
 import logging
 import uuid 
+from ..InterfaceVectorDB import InterfaceVectorDB
+from model import RetrievedDocument
 
 class QdrantdbProvider(InterfaceVectorDB):
     def __init__(self):
@@ -128,16 +129,20 @@ class QdrantdbProvider(InterfaceVectorDB):
         return True
 
     async def search_by_vector(self, collection_name: str,
-            query_vector: list[float], limit: int = 5) -> list[dict]:
+            query_vector: list[float], limit: int = 5) -> list[RetrievedDocument]:
 
         if not await self.is_exist_collection(collection_name):
             self.logger.error("Can't search: collection '%s' doesn't exist.", collection_name)
-            return None
+            return []
             
         self._ensure_connected()
         response = await self.client.query_points(
             collection_name=collection_name,
             query=query_vector,
             limit=limit)
-        result = [point.model_dump() for point in response.points]
-        return result
+
+        retrieved_docs = [RetrievedDocument(
+                text = point.payload['text'],
+                score = point.score)
+                for point in response.points]
+        return retrieved_docs

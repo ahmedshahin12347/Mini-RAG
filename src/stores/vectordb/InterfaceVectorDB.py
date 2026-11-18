@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from .VectordbEnum import DistanceMetricEnum
+from model import RetrievedDocument
 
 class InterfaceVectorDB(ABC):
     @abstractmethod
@@ -49,5 +50,5 @@ class InterfaceVectorDB(ABC):
     @abstractmethod
     def search_by_vector(
         self, collection_name: str, query_vector: list[float], limit: int = 5
-    ):
+    )-> list[RetrievedDocument]:
         pass

@@ -92,7 +92,7 @@ async def search(project_id: str,body: NLPSearchScheme,request:Request):
                         content={"message": ResponseSignal.PROJECT_NOT_FOUND.value},
                         )
   nlp_controller = NLPController(vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
-  is_success,message,result = await nlp_controller.search_into_vector_db(project_id=project_id,search_query=body.search_query,limit=body.limit)
+  is_success,message,data = await nlp_controller.search_into_vector_db(project_id=project_id,search_query=body.search_query,limit=body.limit)
 
   if is_success is False and message == ResponseSignal.SEARCH_FAILED.value:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
@@ -108,7 +108,7 @@ async def search(project_id: str,body: NLPSearchScheme,request:Request):
                         )
   return JSONResponse(status_code=status.HTTP_200_OK,
                         content={"message": message,
-                                 "data": result}
+                                 "data": data}
                         )
   
   

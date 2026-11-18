@@ -2,6 +2,7 @@ from .baseController import BaseController
 from model import Project,Chunk,ProjectModel,ChunkModel
 from stores.llm.LLMEnum import EmbeddingTypeEnum
 from model.Enum import ResponseSignal
+from model import RetrievedDocument
 
 class NLPController(BaseController):
 
@@ -74,14 +75,12 @@ class NLPController(BaseController):
             message = ResponseSignal.QUERY_EMBED_FAILED.value
             return False,message,None
         # search in vector db
-        search_results :dict|None = await self.vectordb_client.search_by_vector(collection_name=collection_name,query_vector=query_vector,limit=limit)
-        if search_results is None:
+        retrieved_docs :list[RetrievedDocument] = await self.vectordb_client.search_by_vector(collection_name=collection_name,query_vector=query_vector,limit=limit)
+        if not retrieved_docs or len(retrieved_docs)==0:
             message = ResponseSignal.SEARCH_FAILED.value
             return False,message,None
+        # create response from search results
+        data = [doc.model_dump() for doc in retrieved_docs]
         message = ResponseSignal.DATA_FETCH_SUCCESSFULLY.value
-        data={
-            "collection_name": collection_name,
-            "search_results": search_results,
-        }
         return True,message,data
         
