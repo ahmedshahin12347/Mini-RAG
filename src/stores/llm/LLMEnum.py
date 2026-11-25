@@ -27,4 +27,10 @@ class ProvidersEnum(Enum):
     OPENAI = auto()
     COHERE = auto()
     GROQ = auto()
+    OLLAMA = auto()
     
+class LanguageEnum(Enum):
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+    AR = auto()
+    EN = auto()

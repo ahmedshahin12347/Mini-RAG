@@ -1,14 +1,15 @@
 from ..InterfaceLLM import InterfaceLLM
 from openai import AsyncOpenAI,AuthenticationError, RateLimitError, APIConnectionError
 import logging
-from ..LLMEnum import OpenAIEnum
+from stores.llm.LLMEnum import OpenAIEnum
 
 class OpenAiProvider(InterfaceLLM):
-    def __init__(self,api_key:str,generation_model: str =None,embedding_model: str=None, max_input_size: int = 8000,base_url:str=None):
+    def __init__(self,api_key:str,generation_model: str =None,embedding_model: str=None, max_input_size: int = 8000,base_url:str=None,enum=OpenAIEnum):
         self.client = AsyncOpenAI(api_key=api_key,base_url=base_url)
         self.generation_model = generation_model
         self.embedding_model = embedding_model
         self.max_input_size = max_input_size
+        self.enum = enum
         self.logger = logging.getLogger(__name__)
 
     def set_generation_model(self , generation_model:str):
@@ -59,8 +60,8 @@ class OpenAiProvider(InterfaceLLM):
             return None
         return response.data[0].embedding
 
-    def construct_prompt(self,prompt:str):
-        return {"role" :OpenAIEnum.USER.value,
+    def construct_prompt(self,prompt:str,role:str=None):
+        return {"role" :role if role!=None else self.enum.USER.value,
                 "content": self.process_text(prompt)}
 
     def _handle_error(self, e: Exception):

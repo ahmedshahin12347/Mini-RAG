@@ -11,11 +11,11 @@ class InterfaceLLM(ABC):
         pass
 
     @abstractmethod
-    def generate_text(self,prompt:str,chat_history:str=None):
+    async def generate_text(self,prompt:str,chat_history:str=None):
         pass
 
     @abstractmethod
-    def embedd_text(self,text:str,query_embedding_type:EmbeddingTypeEnum|None=None):
+    async def embedd_text(self,text:str,query_embedding_type:EmbeddingTypeEnum|None=None):
         pass
 
     @abstractmethod

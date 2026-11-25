@@ -9,11 +9,13 @@ class LLMFactory:
         ProvidersEnum.OPENAI.value: OpenAiProvider,
         ProvidersEnum.COHERE.value: CohereProvider,
         ProvidersEnum.GROQ.value:   OpenAiProvider,
+        ProvidersEnum.OLLAMA.value:OpenAiProvider,
     }
 
     _supports_base_url = {
         ProvidersEnum.OPENAI.value,
         ProvidersEnum.GROQ.value,
+        ProvidersEnum.OLLAMA.value,
     }
 
     @classmethod

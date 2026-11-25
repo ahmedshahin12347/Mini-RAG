@@ -32,5 +32,7 @@ class Settings(BaseSettings):
     VECTORDB_CONNECTION_PATH : str
     VECTORDB_PROVIDER : str
 
+    LLM_LANGUAGE : str | None = None
+    
 def get_settings():
     return Settings()

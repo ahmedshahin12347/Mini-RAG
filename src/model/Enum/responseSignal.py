@@ -20,6 +20,8 @@ class ResponseSignal(Enum):
     PROJECT_NOT_FOUND = "project_not_found"
     COLLECTION_NOT_FOUND_IN_VECTOR_DB = "collection_not_found_in_vector_db" 
     SEARCH_FAILED = "search_failed"
+    GENERATION_FAILED = auto()
+    GENERATION_SUCCESSFULLY = auto()
     
 
     PROJECT_CHUNKS_INDEXED_SUCCESSFULLY = auto()
