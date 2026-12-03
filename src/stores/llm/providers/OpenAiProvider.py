@@ -22,7 +22,7 @@ class OpenAiProvider(InterfaceLLM):
     def process_text(self,text:str):
         return text.strip()
     
-    async def generate_text(self,prompt:str,chat_history:list=None):
+    async def generate_text(self,prompt:str,chat_history:list|None=None):
         if not self.generation_model :
             self.logger.error("Error in Model Generation ID")
             return None
@@ -41,7 +41,7 @@ class OpenAiProvider(InterfaceLLM):
         
         return response.output_text
 
-    async def embedd_text(self, text: str,query_embedding_type:str|None=None):
+    async def embedd_text(self, text: str):
         if not self.embedding_model:
             self.logger.error("Embedding model is not set")
             return None

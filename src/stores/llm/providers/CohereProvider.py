@@ -22,7 +22,6 @@ class CohereProvider(InterfaceLLM):
     def set_embedding_model(self, embedding_model: str, max_input_size: int):
         self.embedding_model = embedding_model
         self.max_input_size = max_input_size
-        self.enum = CohereEnum
 
     def process_text(self, text: str):
         return text.strip()
@@ -31,7 +30,7 @@ class CohereProvider(InterfaceLLM):
         return {"role": role if role!=None else self.enum.USER.value,
                 "content": self.process_text(prompt)}
 
-    async def generate_text(self, prompt: str, chat_history: list = None):
+    async def generate_text(self, prompt: str, chat_history:list|None=None):
         if not self.generation_model:
             self.logger.error("Generation model is not set")
             return None

@@ -2,3 +2,4 @@ __pycache__/
 .env
 assets/uploaded_files
 assets/database
+test_think.py
