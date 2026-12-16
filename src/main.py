@@ -1,20 +1,24 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from helper.configurations import get_settings
 from routes import base_router, data_router, nlp_router
 from stores.llm import LLMFactory
 from stores.vectordb import VectordbFactory
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
 
-    app.state.mongo_conn = AsyncIOMotorClient(settings.MONGODB_URL)
-    app.state.mongodb_client = app.state.mongo_conn[settings.MONGODB_DATABASE_NAME]
+    connection_path = f"postgresql+asyncpg://{settings.POSTGRES_USERNAME}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DATABASE_NAME}"
+    app.state.db_engine = create_async_engine(connection_path)
+    app.state.db_client = async_sessionmaker(
+        bind=app.state.db_engine,
+        expire_on_commit=False
+    )
 
     app.state.generation_client = LLMFactory.create_generation_provider(config=settings)
     app.state.embedding_client = LLMFactory.create_embedding_provider(config=settings)
@@ -23,7 +27,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        app.state.mongo_conn.close()
+        await app.state.db_engine.dispose()
         await app.state.vectordb_client.disconnect()
 
 

@@ -4,12 +4,12 @@ from .Enum import DataBaseStructure
 from bson.objectid import ObjectId
 
 class ChunkModel(BaseDataModel):
-    def __init__(self, mongodb_client):
-        super().__init__(mongodb_client = mongodb_client)
+    def __init__(self, db_client):
+        super().__init__(db_client = db_client)
     
     @classmethod
-    async def initialize_model(cls,mongodb_client):
-        chunk_model = cls(mongodb_client)
+    async def initialize_model(cls,db_client):
+        chunk_model = cls(db_client)
         await chunk_model.check_or_create_collection(
             collection_name=DataBaseStructure.MONGODB_COLLECTION_CHUNKS.value,
             indexes=Chunk.get_indexes())

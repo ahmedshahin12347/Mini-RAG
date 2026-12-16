@@ -17,13 +17,13 @@ settings = get_settings()
 
 @nlp_router.post("/push/{project_id}")
 async def push(project_id: str,body:NLPScheme,request:Request):
-  mongodb_client = request.app.state.mongodb_client
+  db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
   generation_client = request.app.state.generation_client
   embedding_client = request.app.state.embedding_client
 
-  project_model= await ProjectModel.initialize_model(mongodb_client=mongodb_client)
-  chunk_model= await ChunkModel.initialize_model(mongodb_client=mongodb_client)
+  project_model= await ProjectModel.initialize_model(db_client=db_client)
+  chunk_model= await ChunkModel.initialize_model(db_client=db_client)
   nlp_controller = NLPController(settings=settings,vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
   
   project = await project_model.get_project_by_id(project_id=project_id)
@@ -58,11 +58,11 @@ async def push(project_id: str,body:NLPScheme,request:Request):
 
 @nlp_router.get("/info/{project_id}")
 async def info(project_id: str,request:Request):
-  mongodb_client = request.app.state.mongodb_client
+  db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
   generation_client = request.app.state.generation_client
   embedding_client = request.app.state.embedding_client
-  project_model = await ProjectModel.initialize_model(mongodb_client=mongodb_client)
+  project_model = await ProjectModel.initialize_model(db_client=db_client)
   project = await project_model.get_project_by_id(project_id=project_id)
   if project is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
@@ -85,12 +85,12 @@ async def info(project_id: str,request:Request):
 @nlp_router.post("/search/{project_id}")
 async def search(project_id: str,body: NLPSearchScheme,request:Request): 
   settings = get_settings()
-  mongodb_client = request.app.state.mongodb_client
+  db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
   generation_client = request.app.state.generation_client
   embedding_client = request.app.state.embedding_client
   
-  project_model= await ProjectModel.initialize_model(mongodb_client=mongodb_client)
+  project_model= await ProjectModel.initialize_model(db_client=db_client)
   project = await project_model.get_project_by_id(project_id=project_id)
   if project is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
@@ -112,12 +112,12 @@ async def search(project_id: str,body: NLPSearchScheme,request:Request):
 async def generate_response(project_id: str,body: NLPSearchScheme,request:Request): 
     settings = get_settings()
     language = settings.LLM_LANGUAGE
-    mongodb_client = request.app.state.mongodb_client
+    db_client = request.app.state.db_client
     vectordb_client = request.app.state.vectordb_client
     generation_client = request.app.state.generation_client
     embedding_client = request.app.state.embedding_client
     
-    project_model= await ProjectModel.initialize_model(mongodb_client=mongodb_client)
+    project_model= await ProjectModel.initialize_model(db_client=db_client)
     project = await project_model.get_project_by_id(project_id=project_id)
     if project is None:
         return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,

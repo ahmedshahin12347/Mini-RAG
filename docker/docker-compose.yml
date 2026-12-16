@@ -13,8 +13,23 @@ services:
       - ragapp_network
     restart: always
 
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_new
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=${POSTGRES_USERNAME}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    networks:
+      - ragapp_network
+    restart: always
+
 networks:
   ragapp_network:
     driver: bridge
 volumes:
   mongodb_data:
+  postgres_data:

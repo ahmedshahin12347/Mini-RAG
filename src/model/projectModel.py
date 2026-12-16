@@ -4,12 +4,12 @@ from bson.objectid import ObjectId
 from helper import get_settings
 from model import DataBaseStructure
 class ProjectModel(BaseDataModel):
-    def __init__(self,mongodb_client):
-        super().__init__(mongodb_client=mongodb_client)
+    def __init__(self,db_client):
+        super().__init__(db_client=db_client)
     
     @classmethod
-    async def initialize_model(cls,mongodb_client):
-        project_model = cls(mongodb_client)
+    async def initialize_model(cls,db_client):
+        project_model = cls(db_client)
         await project_model.check_or_create_collection(
             collection_name=DataBaseStructure.MONGODB_COLLECTION_PROJECT.value,
             indexes=Project.get_indexes())

@@ -7,12 +7,12 @@ import os
 from datetime import datetime
 from .Enum.responseSignal import ResponseSignal
 class AssetModel(BaseDataModel):
-    def __init__(self,mongodb_client):
-        super().__init__(mongodb_client=mongodb_client)
+    def __init__(self,db_client):
+        super().__init__(db_client=db_client)
     
     @classmethod
-    async def initialize_model(cls,mongodb_client):
-        asset_model = cls(mongodb_client)
+    async def initialize_model(cls,db_client):
+        asset_model = cls(db_client)
         await asset_model.check_or_create_collection(
             collection_name=DataBaseStructure.MONGODB_COLLECTION_ASSETS.value,
             indexes=Asset.get_indexes())

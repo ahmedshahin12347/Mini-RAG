@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     MONGODB_URL : str
     MONGODB_DATABASE_NAME : str
 
+    POSTGRES_USERNAME : str 
+    POSTGRES_PASSWORD : int  
+    POSTGRES_DATABASE_NAME : str
+    POSTGRES_HOST : str 
+    POSTGRES_PORT : int 
+
     LLM_GENERATION_PROVIDER : str
     LLM_GENERATION_API_KEY : str
     LLM_GENERATION_MODEL : str
