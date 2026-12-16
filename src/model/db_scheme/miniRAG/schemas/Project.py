@@ -13,7 +13,7 @@ class Project(SQLAlchemyBase, TimestampMixin):
     project_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
-    name: Mapped[str] = mapped_column(String)
+    project_name: Mapped[str] = mapped_column(String,unique=True)
 
     # Relationships
     assets: Mapped[list["Asset"]] = relationship(
