@@ -13,8 +13,6 @@ class Settings(BaseSettings):
     FILE_UPLOAD_DIR : str
     FILE_CHUNK_SIZE_MB : int
 
-    MONGODB_URL : str
-    MONGODB_DATABASE_NAME : str
 
     POSTGRES_USERNAME : str 
     POSTGRES_PASSWORD : int  
