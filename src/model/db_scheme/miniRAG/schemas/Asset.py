@@ -4,7 +4,7 @@ from sqlalchemy import Float, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from SQLAlchemyBase import SQLAlchemyBase, TimestampMixin
+from ..SQLAlchemyBase import SQLAlchemyBase, TimestampMixin
 
 
 class Asset(SQLAlchemyBase, TimestampMixin):

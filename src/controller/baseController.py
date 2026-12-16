@@ -9,14 +9,14 @@ class BaseController:
         self.src_dir = Path(__file__).resolve().parents[1]
 
 
-    def get_file_dir(self,project_id:str):
-        dir_path = os.path.join(self.app_settings.FILE_UPLOAD_DIR,project_id)
+    def get_file_dir(self,project_name:str):
+        dir_path = os.path.join(self.app_settings.FILE_UPLOAD_DIR,project_name)
         if not os.path.exists(dir_path):
             os.makedirs(dir_path)
         return dir_path
 
-    def get_file_path(self,project_id:str, file_name :str):
-        dir_path = self.get_file_dir(project_id)
+    def get_file_path(self,project_name:str, file_name :str):
+        dir_path = self.get_file_dir(project_name)
         return os.path.join(dir_path,file_name)
 
     def get_file_exetension(self,file_name: str)->str : 

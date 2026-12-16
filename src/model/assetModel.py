@@ -1,47 +1,51 @@
-from .baseDataModel import BaseDataModel
-from .db_scheme import Asset
-from bson.objectid import ObjectId
-from model import DataBaseStructure
 from typing import Optional
-import os
-from datetime import datetime
-from .Enum.responseSignal import ResponseSignal
-class AssetModel(BaseDataModel):
-    def __init__(self,db_client):
-        super().__init__(db_client=db_client)
-    
-    @classmethod
-    async def initialize_model(cls,db_client):
-        asset_model = cls(db_client)
-        await asset_model.check_or_create_collection(
-            collection_name=DataBaseStructure.MONGODB_COLLECTION_ASSETS.value,
-            indexes=Asset.get_indexes())
-        return asset_model
 
-    async def create_asset(self,project_id:str,asset_name:str, asset_type:str,asset_size:float,asset_url:Optional[str]=None):
-        asset = Asset(
-            asset_project_id=project_id,
-            asset_name=asset_name,
-            asset_url=asset_url,
-            asset_size=asset_size,
-            asset_type=asset_type,
-            asset_created_at=datetime.now()
-        )
-        result = await self.collection.insert_one(asset.dict(exclude_none=True,exclude_unset=True))
-        asset.id = str(result.inserted_id)
+from sqlalchemy.future import select
+
+from .baseDataModel import BaseDataModel
+from .db_scheme import Asset, Project
+from .Enum.responseSignal import ResponseSignal
+
+class AssetModel(BaseDataModel):
+    def __init__(self, db_client):
+        super().__init__(db_client=db_client)
+        self.db_client = db_client
+
+    @classmethod
+    async def initialize_model(cls, db_client):
+        return cls(db_client)
+
+    async def create_asset(self, project_name: str, asset_name: str, asset_type: str,
+                           asset_size: float, asset_url: Optional[str] = None):
+        async with self.db_client() as session:
+            async with session.begin():
+                project_id = await session.scalar(
+                    select(Project.project_id).where(Project.project_name == project_name)
+                )
+                if project_id is None:
+                    raise ValueError(ResponseSignal.PROJECT_NOT_FOUND.value)
+
+                asset = Asset(
+                    asset_project_id=project_id,
+                    asset_name=asset_name,
+                    asset_type=asset_type,
+                    asset_size=asset_size,
+                    asset_url=asset_url,
+                )
+                session.add(asset)
+            await session.refresh(asset)
         return asset
-  
-    async def get_all_project_assets(self,asset_project_id:str):
-        if asset_project_id is None or asset_project_id == "":
-            raise ValueError(ResponseSignal.PROJECT_NOT_FOUND.value)
-        docs = await self.collection.find({"asset_project_id": asset_project_id}).to_list(length=None)
-        assets = [Asset(**doc) for doc in docs]
-        return assets
-    async def get_asset_by_name(self,asset_name:str):
-        doc = await self.collection.find_one({"asset_name": asset_name})
-        if doc is None:
-            return []
-        asset = [Asset(**doc)]
-        return asset
-        
-        
+
+    async def get_all_project_assets(self, project_name: str):
+        async with self.db_client() as session:
+            query = select(Asset).join(
+                Project, Asset.asset_project_id == Project.project_id
+                ).where(
+                    Project.project_name == project_name
+                )
+            return (await session.scalars(query)).all()
+
+    async def get_asset_by_name(self, asset_name: str):
+        async with self.db_client() as session:
+            query = select(Asset).where(Asset.asset_name == asset_name)
+            return (await session.scalars(query)).all()

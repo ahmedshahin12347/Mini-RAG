@@ -4,7 +4,7 @@ from sqlalchemy import Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from SQLAlchemyBase import SQLAlchemyBase, TimestampMixin
+from ..SQLAlchemyBase import SQLAlchemyBase, TimestampMixin
 
 
 class Project(SQLAlchemyBase, TimestampMixin):
@@ -13,7 +13,7 @@ class Project(SQLAlchemyBase, TimestampMixin):
     project_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
-    project_name: Mapped[str] = mapped_column(String,unique=True)
+    project_name: Mapped[str] = mapped_column(String)
 
     # Relationships
     assets: Mapped[list["Asset"]] = relationship(
@@ -24,4 +24,4 @@ class Project(SQLAlchemyBase, TimestampMixin):
     )
 
     # Constraints
-    __table_args__ = (Index("idx_project_name", "name", unique=True),)
+    __table_args__ = (Index("idx_project_name", "project_name", unique=True),)

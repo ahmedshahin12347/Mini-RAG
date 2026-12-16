@@ -24,20 +24,20 @@ class DataController(BaseController):
         
         return True , ResponseSignal.FILE_VALIDATED_SUCCESSFULLY.value
 
-    def clean_file_name(self ,project_id :str, file :UploadFile , num_of_letters :int=10) -> str:
+    def clean_file_name(self ,project_name :str, file :UploadFile , num_of_letters :int=10) -> str:
         random_string = ''.join(random.choices(string.ascii_letters + string.digits, k=num_of_letters))
         file_extention = self.get_file_exetension(file.filename)
         processed_file_name = re.sub(r'[^\w]', '', Path(file.filename).stem )
-        clean_file_name = project_id + "_" + random_string + "_" + processed_file_name + file_extention
+        clean_file_name = project_name + "_" + random_string + "_" + processed_file_name + file_extention
         return clean_file_name
 
-    async def upload_files(self,project_id :str, file :UploadFile) -> tuple[bool ,str ,str | None]:
-        dir_path = self.get_file_dir(project_id=project_id)
-        file_name = self.clean_file_name(project_id=project_id , file=file)
+    async def upload_files(self,project_name :str, file :UploadFile) -> tuple[bool ,str ,str | None]:
+        dir_path = self.get_file_dir(project_name=project_name)
+        file_name = self.clean_file_name(project_name=project_name , file=file)
 
-        file_path = self.get_file_path(project_id=project_id,file_name=file_name)
+        file_path = self.get_file_path(project_name=project_name,file_name=file_name)
         while os.path.exists(file_path):
-            file_name = self.clean_file_name(project_id , file)
+            file_name = self.clean_file_name(project_name , file)
             file_path = os.path.join(dir_path,file_name)
 
         try :

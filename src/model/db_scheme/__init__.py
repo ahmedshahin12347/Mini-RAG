@@ -1,2 +1,2 @@
 
-from miniRAG.schemas import Project,Asset,Chunk,RetrievedDocument
+from model.db_scheme.miniRAG.schemas import Project,Asset,Chunk,RetrievedDocument

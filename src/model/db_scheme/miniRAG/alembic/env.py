@@ -4,8 +4,18 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from SQLAlchemyBase import SQLAlchemyBase
-from schemas import Project,Asset,Chunk
+
+
+import sys
+from pathlib import Path
+
+# env.py -> alembic -> miniRAG -> db_scheme -> model -> src
+SRC_DIR = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(SRC_DIR))
+
+from model.db_scheme.miniRAG.SQLAlchemyBase import SQLAlchemyBase
+from model.db_scheme.miniRAG.schemas import Project, Asset, Chunk
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
