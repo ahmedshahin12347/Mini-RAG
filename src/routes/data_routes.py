@@ -25,7 +25,7 @@ async def upload_files(file: UploadFile, request: Request, project_name: str,
             content={"message": message},
         )
 
-    is_uploaded, message, file_id = await data_controller.upload_files(
+    is_uploaded, message, asset_id = await data_controller.upload_files(
         project_name=project_name, file=file)
     if not is_uploaded:
         return JSONResponse(
@@ -37,13 +37,13 @@ async def upload_files(file: UploadFile, request: Request, project_name: str,
     project_model = await ProjectModel.initialize_model(db_client=db_client)
     await project_model.get_project_or_create_one(project_name)  # لازم قبل create_asset
 
-    file_path = data_controller.get_file_path(project_name=project_name, file_name=file_id)
+    file_path = data_controller.get_file_path(project_name=project_name, file_name=asset_id)
     file_size = round(os.path.getsize(file_path) / (1024 * 1024), 6)  # MB
 
     asset_model = await AssetModel.initialize_model(db_client=db_client)
     asset = await asset_model.create_asset(
         project_name=project_name,
-        asset_name=file_id,
+        asset_name=asset_id,
         asset_type=AssetType.FILE.value,
         asset_size=file_size,
         asset_url=file_path,
@@ -53,7 +53,7 @@ async def upload_files(file: UploadFile, request: Request, project_name: str,
         status_code=status.HTTP_200_OK,
         content={
             "message": message,
-            "file_id": file_id,
+            "asset_name": asset_id,
             "asset_id": str(asset.asset_id),  # str عشان UUID مش بيتحول لـ JSON
             "asset_type": asset.asset_type,
         },
@@ -75,10 +75,10 @@ async def process_file(body: DataScheme, request: Request,
             status_code=status.HTTP_404_NOT_FOUND,
             content={"message": ResponseSignal.PROJECT_NOT_FOUND.value})
 
-    if body.file_id is None:
+    if body.asset_name is None:
         assets = await asset_model.get_all_project_assets(project_name=body.project_name)
     else:
-        assets = await asset_model.get_asset_by_name(asset_name=body.file_id)
+        assets = await asset_model.get_asset_by_name(asset_name=body.asset_name)
         assets = [a for a in assets if a.asset_project_id == project.project_id]
 
     if not assets:
@@ -100,7 +100,7 @@ async def process_file(body: DataScheme, request: Request,
             continue
 
         docs, is_valid, message = process_controller.chunk_file(
-            file_id=asset.asset_name,
+            asset_name=asset.asset_name,
             chunk_size=body.chunk_size,
             chunk_overlap=body.chunk_overlap,
         )

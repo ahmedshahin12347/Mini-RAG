@@ -17,27 +17,27 @@ class NLPController(BaseController):
         self.generation_client = generation_client
         self.embedding_client = embedding_client
 
-    def create_collection_name(self,project_id:str):
-        collection_name=f"collection_{project_id.strip()}"
+    def create_collection_name(self,project_name:str):
+        collection_name=f"collection_{project_name.strip()}"
         return collection_name
 
     
     async def index_into_vector_db(self,project:Project,chunks:list[Chunk],do_reset:bool=False):
         #Create Collection Name
-        collection_name=self.create_collection_name(project.project_id)
+        collection_name=self.create_collection_name(project.project_name)
         #Prepare Metadata and Texts From Chuncks
         metadatas = []
         texts = []
         ids = []
         for chunk in chunks:
             metadatas.append({
-                "chunk_id": str(chunk.id),
+                "chunk_id": str(chunk.chunk_id),
                 "chunk_no": chunk.chunk_no,
                 "chunk_project_id": str(chunk.chunk_project_id),
-                "chunk_file_id": chunk.chunk_file_id,
+                "chunk_asset_id": chunk.chunk_asset_id,
             })
             texts.append(chunk.chunk_content)
-            ids.append(str(chunk.id))
+            ids.append(str(chunk.chunk_id))
 
         #From Texts To vectors Using Embedding Client
         embeddings = [await self.embedding_client.embedd_text(text) for text in texts]
@@ -56,9 +56,9 @@ class NLPController(BaseController):
                                             
         return is_inserted
 
-    async def get_vectordb_collection_info(self,project_id:str):
+    async def get_vectordb_collection_info(self,project_name:str):
         # get collection name 
-        collection_name = self.create_collection_name(project_id=project_id)
+        collection_name = self.create_collection_name(project_name=project_name)
         #get info from Vector db about collection
         is_exist = await self.vectordb_client.is_exist_collection(collection_name=collection_name)
         if not is_exist :
@@ -66,9 +66,9 @@ class NLPController(BaseController):
         info :dict|None = await self.vectordb_client.get_collection_info(collection_name=collection_name)
         return info
         
-    async def search_into_vector_db(self,project_id:str,search_query:str,limit:int=5):
+    async def search_into_vector_db(self,project_name:str,search_query:str,limit:int=5):
         # get collection name 
-        collection_name = self.create_collection_name(project_id=project_id)
+        collection_name = self.create_collection_name(project_name=project_name)
         #check collection exists in vector db
         is_exist = await self.vectordb_client.is_exist_collection(collection_name=collection_name)
         if not is_exist :
@@ -94,8 +94,8 @@ class NLPController(BaseController):
         return True,status_code,message,data
         
 
-    async def answer_rag_query(self,project_id:str,query:str,language:str|None = None):
-        is_success,status_code,message,retrieved_docs = await self.search_into_vector_db(project_id=project_id,search_query=query)
+    async def answer_rag_query(self,project_name:str,query:str,language:str|None = None):
+        is_success,status_code,message,retrieved_docs = await self.search_into_vector_db(project_name=project_name,search_query=query)
         if not is_success:
             return False,status_code,message,None
         # get templates from template parser

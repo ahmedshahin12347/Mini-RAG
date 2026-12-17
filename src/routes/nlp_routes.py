@@ -15,8 +15,8 @@ nlp_router = APIRouter(
 settings = get_settings()
 
 
-@nlp_router.post("/push/{project_id}")
-async def push(project_id: str,body:NLPScheme,request:Request):
+@nlp_router.post("/push/{project_name}")
+async def push(project_name: str,body:NLPScheme,request:Request):
   db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
   generation_client = request.app.state.generation_client
@@ -26,12 +26,12 @@ async def push(project_id: str,body:NLPScheme,request:Request):
   chunk_model= await ChunkModel.initialize_model(db_client=db_client)
   nlp_controller = NLPController(settings=settings,vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
   
-  project = await project_model.get_project_by_id(project_id=project_id)
+  project = await project_model.get_project_by_name(project_name=project_name)
   if project is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
                         content={"message": ResponseSignal.PROJECT_NOT_FOUND.value},
                         )
-  filters = {"chunk_project_id":project.id}
+  filters = {"chunk_project_id":project.project_id}
   total_pages = await chunk_model.calc_total_pages(filters=filters)
   if total_pages == 0: 
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
@@ -56,20 +56,20 @@ async def push(project_id: str,body:NLPScheme,request:Request):
                         )
   
 
-@nlp_router.get("/info/{project_id}")
-async def info(project_id: str,request:Request):
+@nlp_router.get("/info/{project_name}")
+async def info(project_name: str,request:Request):
   db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
   generation_client = request.app.state.generation_client
   embedding_client = request.app.state.embedding_client
   project_model = await ProjectModel.initialize_model(db_client=db_client)
-  project = await project_model.get_project_by_id(project_id=project_id)
+  project = await project_model.get_project_by_name(project_name=project_name)
   if project is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
                         content={"message": ResponseSignal.PROJECT_NOT_FOUND.value},
                         )
   nlp_controller = NLPController(settings=settings,vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
-  collection_info: dict | None = await nlp_controller.get_vectordb_collection_info(project_id=project_id)
+  collection_info: dict | None = await nlp_controller.get_vectordb_collection_info(project_name=project_name)
 
   if collection_info is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
@@ -82,8 +82,8 @@ async def info(project_id: str,request:Request):
                         )
   
   
-@nlp_router.post("/search/{project_id}")
-async def search(project_id: str,body: NLPSearchScheme,request:Request): 
+@nlp_router.post("/search/{project_name}")
+async def search(project_name: str,body: NLPSearchScheme,request:Request): 
   settings = get_settings()
   db_client = request.app.state.db_client
   vectordb_client = request.app.state.vectordb_client
@@ -91,13 +91,13 @@ async def search(project_id: str,body: NLPSearchScheme,request:Request):
   embedding_client = request.app.state.embedding_client
   
   project_model= await ProjectModel.initialize_model(db_client=db_client)
-  project = await project_model.get_project_by_id(project_id=project_id)
+  project = await project_model.get_project_by_name(project_name=project_name)
   if project is None:
     return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
                         content={"message": ResponseSignal.PROJECT_NOT_FOUND.value},
                         )
   nlp_controller = NLPController(settings=settings,vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
-  is_success,status_code,message,retrieved_docs = await nlp_controller.search_into_vector_db(project_id=project_id,search_query=body.search_query,limit=body.limit)
+  is_success,status_code,message,retrieved_docs = await nlp_controller.search_into_vector_db(project_name=project_name,search_query=body.search_query,limit=body.limit)
 
   if is_success is False :
     return JSONResponse(status_code=status_code,
@@ -108,8 +108,8 @@ async def search(project_id: str,body: NLPSearchScheme,request:Request):
                                  "retrieved_docs": retrieved_docs}
                         )
   
-@nlp_router.post("/generate/{project_id}")
-async def generate_response(project_id: str,body: NLPSearchScheme,request:Request): 
+@nlp_router.post("/generate/{project_name}")
+async def generate_response(project_name: str,body: NLPSearchScheme,request:Request): 
     settings = get_settings()
     language = settings.LLM_LANGUAGE
     db_client = request.app.state.db_client
@@ -118,13 +118,13 @@ async def generate_response(project_id: str,body: NLPSearchScheme,request:Reques
     embedding_client = request.app.state.embedding_client
     
     project_model= await ProjectModel.initialize_model(db_client=db_client)
-    project = await project_model.get_project_by_id(project_id=project_id)
+    project = await project_model.get_project_by_name(project_name=project_name)
     if project is None:
         return JSONResponse(status_code=status.HTTP_404_NOT_FOUND,
                             content={"message": ResponseSignal.PROJECT_NOT_FOUND.value},
                             )
     nlp_controller = NLPController(settings=settings,vectordb_client=vectordb_client,generation_client=generation_client,embedding_client=embedding_client)
-    is_success,status_code,message,answer = await nlp_controller.answer_rag_query(project_id=project_id,query=body.search_query,language=language)
+    is_success,status_code,message,answer = await nlp_controller.answer_rag_query(project_name=project_name,query=body.search_query,language=language)
     
     if is_success is False :
         return JSONResponse(status_code=status_code,
